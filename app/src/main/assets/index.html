@@ -223,8 +223,7 @@ svg{display:block}
   <header class="top">
     <div class="brand">بيتنا <span>الصغير</span></div>
     <div class="spacer"></div>
-    <div class="pill gold" id="coins">🪙 0</div>
-    <div class="pill" id="lvl">⭐ 1</div>
+    <div class="pill gold" id="coins">🪙 ٠</div>
   </header>
   <main id="screen"></main>
 </div>
@@ -238,6 +237,14 @@ const KEY = "momgame.v1";
 const rand = a => a[Math.floor(Math.random()*a.length)];
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const AR_DIG = "٠١٢٣٤٥٦٧٨٩";
+const arDigits = s => String(s).replace(/[0-9]/g, d => AR_DIG[+d]);
+function arText(root){
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  let n; while((n = walker.nextNode())) nodes.push(n);
+  nodes.forEach(t => { if(/[0-9]/.test(t.nodeValue)) t.nodeValue = arDigits(t.nodeValue); });
+}
 
 const COLORS = [
   {id:"rose",   n:"وردي",       h:"#ef8fae"},
@@ -532,6 +539,91 @@ const NURSERY = {
     {id:"bonsai", n:"بونساي", em:"🎍"}, {id:"lucky", n:"برسيم", em:"🍀"}]}
 };
 
+/* ================= girls salon ================= */
+const SALON = {
+  hair: {n:"تسريحات", em:"💇‍♀️", acts:[
+    {id:"h1", n:"كيرات ناعمة", em:"🌊", p:12, h:5}, {id:"h2", n:"شعر مفرود", em:"🪮", p:10, h:4},
+    {id:"h3", n:"ضفيرة جانبية", em:"🎀", p:14, h:5}, {id:"h4", n:"كعكة عالية", em:"🍥", p:12, h:4},
+    {id:"h5", n:"خصلات ملونة", em:"🌈", p:18, h:6}, {id:"h6", n:"تسريحة فراشة", em:"🦋", p:16, h:6},
+    {id:"h7", n:"شعر مربوط", em:"🎗️", p:10, h:4}, {id:"h8", n:"تسريحة أميرة", em:"👑", p:20, h:7},
+    {id:"h9", n:"خصلات ذهبية", em:"✨", p:18, h:6}, {id:"h10", n:"تسريحة ناعمة", em:"🌸", p:14, h:5}]},
+  nails: {n:"أظافر", em:"💅", acts:[
+    {id:"n1", n:"مانيكير وردي", em:"🌸", p:10, h:4}, {id:"n2", n:"أظافر فرنسية", em:"🤍", p:12, h:4},
+    {id:"n3", n:"رسومات قلب", em:"💗", p:14, h:5}, {id:"n4", n:"أظافر لامعة", em:"✨", p:15, h:5},
+    {id:"n5", n:"أظافر نجوم", em:"⭐", p:14, h:5}, {id:"n6", n:"أظافر قوس قزح", em:"🌈", p:16, h:6},
+    {id:"n7", n:"أظافر ذهبية", em:"🥇", p:18, h:6}, {id:"n8", n:"أظافر لؤلؤ", em:"🤍", p:16, h:5},
+    {id:"n9", n:"أظافر بنفسجي", em:"💜", p:14, h:5}, {id:"n10", n:"أظافر مزخرفة", em:"🎨", p:18, h:6}]},
+  skin: {n:"عناية بالبشرة", em:"🧖‍♀️", acts:[
+    {id:"s1", n:"ماسك خيار", em:"🥒", p:12, h:5}, {id:"s2", n:"تنظيف بشرة", em:"🧼", p:10, h:4},
+    {id:"s3", n:"مرطب ورد", em:"🌹", p:12, h:5}, {id:"s4", n:"ماسك عسل", em:"🍯", p:14, h:5},
+    {id:"s5", n:"بخار للوجه", em:"♨️", p:15, h:5}, {id:"s6", n:"ماسك طين", em:"🪨", p:13, h:5},
+    {id:"s7", n:"كريم لليل", em:"🌙", p:12, h:4}, {id:"s8", n:"ماء ورد", em:"💧", p:10, h:4},
+    {id:"s9", n:"ماسك فراولة", em:"🍓", p:14, h:5}]},
+  scent: {n:"عطور", em:"🌸", acts:[
+    {id:"p1", n:"عطر ياسمين", em:"🌼", p:16, h:5}, {id:"p2", n:"عطر ورد", em:"🌹", p:18, h:6},
+    {id:"p3", n:"عطر فانيليا", em:"🍦", p:16, h:5}, {id:"p4", n:"عطر لافندر", em:"💜", p:16, h:5},
+    {id:"p5", n:"عطر ليمون", em:"🍋", p:14, h:4}, {id:"p6", n:"عطر مسك", em:"🤍", p:18, h:6},
+    {id:"p7", n:"عطر فواكه", em:"🍑", p:15, h:5}, {id:"p8", n:"عطر بحر", em:"🌊", p:16, h:5},
+    {id:"p9", n:"عطر صندل", em:"🪵", p:18, h:6}]},
+  acc: {n:"إكسسوارات", em:"🎀", acts:[
+    {id:"a1", n:"طقم سلسلة", em:"📿", p:20, h:6}, {id:"a2", n:"خاتم ورد", em:"💍", p:18, h:5},
+    {id:"a3", n:"حلق لؤلؤ", em:"🦪", p:16, h:5}, {id:"a4", n:"أسورة خرز", em:"📿", p:14, h:5},
+    {id:"a5", n:"طوق زهور", em:"🌸", p:15, h:5}, {id:"a6", n:"نظارة شمس", em:"😎", p:20, h:5},
+    {id:"a7", n:"قبعة أنيقة", em:"👒", p:18, h:5}, {id:"a8", n:"شنطة صغيرة", em:"👜", p:22, h:6},
+    {id:"a9", n:"إيشارب حرير", em:"🧣", p:16, h:5}, {id:"a10", n:"بروش فراشة", em:"🦋", p:15, h:5},
+    {id:"a11", n:"ساعة أنيقة", em:"⌚", p:24, h:6}, {id:"a12", n:"ميدالية قلب", em:"💝", p:18, h:5}]}
+};
+const salonCount = () => Object.values(SALON).reduce((a,g)=>a+g.acts.length,0);
+
+/* ================= study road ================= */
+const EDU_STAGES = [
+  {id:"kg", n:"الحضانة", em:"🧸", need:5, subjects:[
+    {id:"kg1", n:"حروف وأصوات", em:"🔤"}, {id:"kg2", n:"أرقام وأشكال", em:"🔢"},
+    {id:"kg3", n:"ألوان ورسم", em:"🎨"}, {id:"kg4", n:"أناشيد", em:"🎵"}, {id:"kg5", n:"ألعاب حركية", em:"🤸"}]},
+  {id:"primary", n:"الابتدائية", em:"🎒", need:6, subjects:[
+    {id:"pr1", n:"لغة عربية", em:"📖"}, {id:"pr2", n:"رياضيات", em:"➗"}, {id:"pr3", n:"علوم", em:"🔬"},
+    {id:"pr4", n:"دراسات", em:"🗺️"}, {id:"pr5", n:"لغة إنجليزية", em:"🔤"}, {id:"pr6", n:"تربية دينية", em:"🕌"}]},
+  {id:"prep", n:"الإعدادية", em:"📚", need:6, subjects:[
+    {id:"pe1", n:"نحو وصرف", em:"✍️"}, {id:"pe2", n:"جبر وهندسة", em:"📐"}, {id:"pe3", n:"علوم", em:"⚗️"},
+    {id:"pe4", n:"دراسات اجتماعية", em:"🗺️"}, {id:"pe5", n:"حاسب آلي", em:"💻"}, {id:"pe6", n:"لغة إنجليزية", em:"🔤"}]},
+  {id:"sec", n:"الثانوية", em:"🎓", need:6, subjects:[
+    {id:"se1", n:"لغة عربية", em:"📖"}, {id:"se2", n:"رياضيات", em:"➗"}, {id:"se3", n:"فيزياء", em:"🧲"},
+    {id:"se4", n:"كيمياء", em:"⚗️"}, {id:"se5", n:"أحياء", em:"🧬"}, {id:"se6", n:"لغة إنجليزية", em:"🔤"}]}
+];
+const UNIS = [
+  {id:"econ", n:"اقتصاد وعلوم سياسية", em:"📊", depts:[
+    {id:"econ", n:"الاقتصاد", subjects:["اقتصاد كلي","اقتصاد جزئي","إحصاء","رياضيات"]},
+    {id:"pol", n:"العلوم السياسية", subjects:["علوم سياسية","علاقات دولية","نظم سياسية","تاريخ"]}]},
+  {id:"dar", n:"دار العلوم", em:"📜", depts:[
+    {id:"ar", n:"اللغة العربية", subjects:["نحو","صرف","بلاغة","أدب"]},
+    {id:"islam", n:"الدراسات الإسلامية", subjects:["تفسير","حديث","فقه","عقيدة"]}]},
+  {id:"media", n:"الإعلام", em:"📺", depts:[
+    {id:"journal", n:"الصحافة", subjects:["تحرير صحفي","تحقيق","تصوير"]},
+    {id:"radio", n:"الإذاعة والتلفزيون", subjects:["إخراج","تقديم","صوت"]},
+    {id:"pr", n:"العلاقات العامة", subjects:["علاقات عامة","إعلان","تسويق"]}]},
+  {id:"med", n:"الطب", em:"🩺", depts:[
+    {id:"human", n:"الطب البشري", subjects:["تشريح","فسيولوجيا","باثولوجيا","فارماكولوجيا"]},
+    {id:"dent", n:"طب الأسنان", subjects:["تشريح أسنان","تركيبات","جراحة فم"]}]},
+  {id:"eng", n:"الهندسة", em:"📐", depts:[
+    {id:"civil", n:"الهندسة المدنية", subjects:["ميكانيكا","خرسانة","مساحة"]},
+    {id:"elect", n:"هندسة الكهرباء", subjects:["دوائر","إلكترونيات","تحكم"]}]},
+  {id:"cs", n:"الحاسبات والذكاء الاصطناعي", em:"💻", depts:[
+    {id:"cs", n:"علوم الحاسب", subjects:["برمجة","خوارزميات","قواعد بيانات"]},
+    {id:"ai", n:"الذكاء الاصطناعي", subjects:["تعلم آلي","شبكات عصبية","رؤية حاسوب"]}]},
+  {id:"com", n:"التجارة", em:"📈", depts:[
+    {id:"acc", n:"المحاسبة", subjects:["محاسبة","مراجعة","ضرائب"]},
+    {id:"biz", n:"إدارة الأعمال", subjects:["إدارة","تسويق","موارد بشرية"]}]},
+  {id:"arts", n:"الآداب", em:"🏛️", depts:[
+    {id:"hist", n:"التاريخ", subjects:["تاريخ قديم","تاريخ حديث","آثار"]},
+    {id:"psych", n:"علم النفس", subjects:["علم نفس","اجتماع","إحصاء"]}]},
+  {id:"pharm", n:"الصيدلة", em:"💊", depts:[
+    {id:"pharm", n:"الصيدلة", subjects:["كيمياء","عقاقير","صيدلانيات"]}]},
+  {id:"law", n:"الحقوق", em:"⚖️", depts:[
+    {id:"law", n:"القانون", subjects:["قانون مدني","قانون جنائي","قانون دستوري"]}]}
+];
+const uniById = id => UNIS.find(u=>u.id===id);
+const deptById = (u,d) => (uniById(u)||{depts:[]}).depts.find(x=>x.id===d);
+
 /* ================= kitchen / bath / pets data ================= */
 const ZONES = {fridge:"الثلاجة", freezer:"الفريزر", pantry:"رف المؤن"};
 const INGREDIENTS = [
@@ -745,7 +837,21 @@ const BABY_TOYS = [
   {id:"t49",n:"بلياردو صغير",em:"🎱",p:26},{id:"t50",n:"عجلة ألوان",em:"🎡",p:30},{id:"t51",n:"دولاب فرح",em:"🎠",p:32},
   {id:"t52",n:"بالونات",em:"🎈",p:12},{id:"t53",n:"فقاعات",em:"🫧",p:12},{id:"t54",n:"طائرة ورق",em:"🪁",p:14},
   {id:"t55",n:"بندقية فقاعات",em:"🔫",p:20},{id:"t56",n:"ساعة ألوان",em:"⌚",p:18},{id:"t57",n:"تلسكوب",em:"🔭",p:34},
-  {id:"t58",n:"ميكروسكوب",em:"🔬",p:40},{id:"t59",n:"كاميرا لعبة",em:"📷",p:30},{id:"t60",n:"صندوق كنز",em:"🧰",p:28}
+  {id:"t58",n:"ميكروسكوب",em:"🔬",p:40},{id:"t59",n:"كاميرا لعبة",em:"📷",p:30},{id:"t60",n:"صندوق كنز",em:"🧰",p:28},
+  {id:"t61",n:"مكعبات حروف",em:"🔤",p:20},{id:"t62",n:"طقم دكتور",em:"🩺",p:30},{id:"t63",n:"طقم شاي",em:"☕",p:24},
+  {id:"t64",n:"تليفون لعبة",em:"☎️",p:20},{id:"t65",n:"ريمونت كنترول",em:"🎮",p:26},{id:"t66",n:"ماكينة كاشير",em:"🧾",p:28},
+  {id:"t67",n:"طقم نجارة",em:"🪚",p:30},{id:"t68",n:"طقم مطبخ صغير",em:"🍳",p:26},{id:"t69",n:"ميزان لعبة",em:"⚖️",p:22},
+  {id:"t70",n:"ساعة رملية",em:"⏳",p:18},{id:"t71",n:"كرة أرضية",em:"🌍",p:34},{id:"t72",n:"خريطة كنز",em:"🗺️",p:24},
+  {id:"t73",n:"صندوق أدوات",em:"🧰",p:28},{id:"t74",n:"مصباح سحري",em:"🪔",p:30},{id:"t75",n:"عصا سحرية",em:"🪄",p:20},
+  {id:"t76",n:"تاج أميرة",em:"👑",p:26},{id:"t77",n:"قلعة",em:"🏰",p:46},{id:"t78",n:"خيمة تيبي",em:"🏕️",p:38},
+  {id:"t79",n:"مركب لعبة",em:"⛵",p:30},{id:"t80",n:"قارب مطاطي",em:"🛶",p:32},{id:"t81",n:"طيارة ورق",em:"🛩️",p:16},
+  {id:"t82",n:"هليكوبتر لعبة",em:"🚁",p:34},{id:"t83",n:"عربة إطفاء",em:"🚒",p:36},{id:"t84",n:"عربة إسعاف",em:"🚑",p:34},
+  {id:"t85",n:"عربة بوليس",em:"🚓",p:34},{id:"t86",n:"تراكتور",em:"🚜",p:30},{id:"t87",n:"حفار",em:"🚧",p:32},
+  {id:"t88",n:"قطار سريع",em:"🚄",p:40},{id:"t89",n:"مترو لعبة",em:"🚇",p:36},{id:"t90",n:"أتوبيس",em:"🚌",p:30},
+  {id:"t91",n:"تاكسي",em:"🚕",p:28},{id:"t92",n:"عجلة كبيرة",em:"🎡",p:30},{id:"t93",n:"أرجوحة شبكة",em:"🕸️",p:26},
+  {id:"t94",n:"كرة نطاطة",em:"🏀",p:28},{id:"t95",n:"ترامبولين",em:"🤸",p:34},{id:"t96",n:"سلم تسلق",em:"🪜",p:30},
+  {id:"t97",n:"نفق لعبة",em:"🕳️",p:22},{id:"t98",n:"بيت كرتون",em:"📦",p:24},{id:"t99",n:"سرير عروسة",em:"🛏️",p:24},
+  {id:"t100",n:"شنطة ملابس عروسة",em:"🧳",p:26}
 ];
 const BABY_FOODS = [
   {id:"f1",n:"مهلبية",em:"🍮",p:10,h:24},{id:"f2",n:"أرز بلبن",em:"🍚",p:9,h:26},{id:"f3",n:"بطاطا مهروسة",em:"🥔",p:7,h:24},
@@ -804,7 +910,37 @@ const BABY_SONGS = [
   {id:"s37",n:"بحر",em:"🌊",line:"بحر واسع أزرق وجميل، والموج بيحتضن الرمل"},
   {id:"s38",n:"مركب",em:"⛵",line:"مركب بياضة بتمشي في البحر، وريحها بتلعب بالشعر"},
   {id:"s39",n:"نجمة",em:"🌟",line:"نجمة صغيرة عند الباب، بتضويل طريقي في الضباب"},
-  {id:"s40",n:"حلم حلو",em:"💭",line:"حلم حلو جاي في السكة، ياخد البيبي لحتة مبهجة"}
+  {id:"s40",n:"حلم حلو",em:"💭",line:"حلم حلو جاي في السكة، ياخد البيبي لحتة مبهجة"},
+  {id:"s41",n:"يا نور عيني",em:"🌟",line:"يا بيبي يا نور عيني، يا أجمل حاجة في السنين"},
+  {id:"s42",n:"قمر طالع",em:"🌕",line:"قمر طالع في السما، بيحرس حلمك يا حبيبي"},
+  {id:"s43",n:"ست الحبايب",em:"💗",line:"ست الحبايب جنبك، بتحميكي وبتحبك"},
+  {id:"s44",n:"أميرة صغيرة",em:"👑",line:"أميرة صغيرة في البيت، كلنا بنحبها وبنغني"},
+  {id:"s45",n:"غالي والله",em:"💞",line:"غالي والله يا صغير، أغلى من كل الدنيا"},
+  {id:"s46",n:"سلام يا صغير",em:"👋",line:"سلام يا صغير، سلام يا حلو، إيدك في إيدي وما تخافش"},
+  {id:"s47",n:"دبدوب نايم",em:"🧸",line:"دبدوب نايم في حضنك، حلمه حلو وقلبه دافي"},
+  {id:"s48",n:"عروسة نايمة",em:"🪆",line:"عروسة نايمة بعيونها، بتحلم بحدوتة جميلة"},
+  {id:"s49",n:"حصان خشب",em:"🐴",line:"حصان خشب بيمشي ويجي، ياخد البيبي ويرجع"},
+  {id:"s50",n:"عصفورين",em:"🐦",line:"عصفورين على الشجرة، بيغنوا صباح الخير"},
+  {id:"s51",n:"ورد بلدي",em:"🌸",line:"ورد بلدي في الشباك، ريحته تملأ البيت"},
+  {id:"s52",n:"أشجار عالية",em:"🌳",line:"أشجار عالية بتحضن السما، وطيور بتلعب فوق"},
+  {id:"s53",n:"مطر خفيف",em:"🌧️",line:"مطر خفيف بيخبط على الشباك، وصوت الهدوء بيلمّنا"},
+  {id:"s54",n:"قوس قزح",em:"🌈",line:"قوس قزح بعد المطر، ألوانه بتقول للبيبي صباح الخير"},
+  {id:"s55",n:"شمس الصبح",em:"☀️",line:"شمس الصبح طلعت ونورت، افتحي عيونك يا حبيبي"},
+  {id:"s56",n:"نور القمر",em:"🌜",line:"نور القمر دخل من الباب، وغطّى البيبي بحضن دافي"},
+  {id:"s57",n:"نجوم كتير",em:"✨",line:"نجوم كتير في السما، كل واحدة بتحكي حدوتة"},
+  {id:"s58",n:"حلم ورد",em:"🌷",line:"حلم ورد وحلم سكر، ياخد البيبي لأحلى مشهد"},
+  {id:"s59",n:"همسة",em:"🤫",line:"همسة في ودنك، أنا هنا جنبك ومش هسيبك"},
+  {id:"s60",n:"حضن دافي",em:"🤗",line:"حضن دافي وقلب كبير، بيهدّي الدنيا كلها"},
+  {id:"s61",n:"غطا وردي",em:"🛏️",line:"غطا وردي ومخدة ناعمة، يللّا ننيم عشان بكرة أحلى"},
+  {id:"s62",n:"مخدة سحابة",em:"☁️",line:"مخدة زي السحابة، بيبي نايم في سما لوحده"},
+  {id:"s63",n:"لحاف حرير",em:"🧣",line:"لحاف حرير ولمسة حنين، بيدفّي القلب قبل الجسد"},
+  {id:"s64",n:"صوت المطر",em:"💧",line:"صوت المطر على السطح، بيقول للبيبي نام وارتاح"},
+  {id:"s65",n:"موج هادي",em:"🌊",line:"موج هادي بيلمس الرمل، وبيبي نايم على المهل"},
+  {id:"s66",n:"سفينة ورق",em:"📄",line:"سفينة ورق بتمشي في المية، شايلة حلم صغير وجميل"},
+  {id:"s67",n:"طيور مهاجرة",em:"🕊️",line:"طيور مهاجرة بتعدّي، بتسلم على البيبي وتكمل"},
+  {id:"s68",n:"بيت الحبايب",em:"🏡",line:"بيت الحبايب مليان حب، وريحة أكل وحضن"},
+  {id:"s69",n:"بابا وماما",em:"👨‍👩‍👧",line:"بابا وماما حواليك، إيد في إيد وعيون بتحرسك"},
+  {id:"s70",n:"تصبح على خير",em:"🌙",line:"تصبح على خير يا حبيبي، شوفك في الصبح بخير"}
 ];
 const BABY_ACTS = [
   {id:"a1",n:"هدهدة",em:"🤱",h:8,e:2,c:0},{id:"a2",n:"زغزغة",em:"🤣",h:10,e:-2,c:0},
@@ -826,7 +962,22 @@ const BABY_ACTS = [
   {id:"a33",n:"بازل",em:"🧩",h:7,e:0,c:0},{id:"a34",n:"لعبة الأصابع",em:"☝️",h:6,e:0,c:0},
   {id:"a35",n:"تكرار الكلام",em:"🗣️",h:6,e:0,c:0},{id:"a36",n:"مشاهدة العصافير",em:"🐦",h:7,e:1,c:0},
   {id:"a37",n:"شم الورد",em:"🌹",h:6,e:1,c:0},{id:"a38",n:"لمس الأشياء الناعمة",em:"🧸",h:7,e:1,c:0},
-  {id:"a39",n:"عدّ النجوم",em:"✨",h:6,e:1,c:0},{id:"a40",n:"دعاء الصباح",em:"🌅",h:8,e:2,c:0}
+  {id:"a39",n:"عدّ النجوم",em:"✨",h:6,e:1,c:0},{id:"a40",n:"دعاء الصباح",em:"🌅",h:8,e:2,c:0},
+  {id:"a41",n:"سرد حكاية بالإيد",em:"🖐️",h:7,e:1,c:0},{id:"a42",n:"لعبة الأكواب",em:"🥤",h:6,e:0,c:0},
+  {id:"a43",n:"ترتيب الألوان",em:"🎨",h:7,e:0,c:0},{id:"a44",n:"لمس القماش",em:"🧵",h:6,e:1,c:0},
+  {id:"a45",n:"لعبة الحروف",em:"🔤",h:7,e:0,c:0},{id:"a46",n:"عدّ الدرج",em:"🪜",h:6,e:1,c:0},
+  {id:"a47",n:"لعبة الظل",em:"🌑",h:6,e:0,c:0},{id:"a48",n:"سحب العربة",em:"🛒",h:7,e:-1,c:0},
+  {id:"a49",n:"فتح الصندوق",em:"📦",h:7,e:0,c:0},{id:"a50",n:"فقاعات كبيرة",em:"🫧",h:9,e:-1,c:0},
+  {id:"a51",n:"مشاهدة السمك",em:"🐠",h:7,e:1,c:0},{id:"a52",n:"سماع الطيور",em:"🐦",h:6,e:1,c:0},
+  {id:"a53",n:"لمس المية",em:"💧",h:8,e:-1,c:-5},{id:"a54",n:"لعبة الرمل",em:"🏖️",h:8,e:-1,c:-5},
+  {id:"a55",n:"تنشيف الإيد",em:"🧻",h:5,e:0,c:0},{id:"a56",n:"ترتيب الكتب",em:"📚",h:6,e:0,c:0},
+  {id:"a57",n:"فتح كتاب صور",em:"🖼️",h:6,e:1,c:0},{id:"a58",n:"إشارة باي",em:"👋",h:7,e:0,c:0},
+  {id:"a59",n:"تصفيق مع الأغنية",em:"👏",h:8,e:0,c:0},{id:"a60",n:"رقصة البط",em:"🦆",h:9,e:-1,c:0},
+  {id:"a61",n:"قفزة أرنب",em:"🐰",h:8,e:-2,c:0},{id:"a62",n:"زحف على السجادة",em:"🧎",h:7,e:-1,c:0},
+  {id:"a63",n:"مرايا كبيرة",em:"🪞",h:7,e:0,c:0},{id:"a64",n:"شم الفاكهة",em:"🍎",h:6,e:1,c:0},
+  {id:"a65",n:"لمس الثلج",em:"❄️",h:7,e:-1,c:-4},{id:"a66",n:"ضوء المصباح",em:"💡",h:6,e:0,c:0},
+  {id:"a67",n:"مشاهدة السحاب",em:"☁️",h:6,e:1,c:0},{id:"a68",n:"دعاء النوم",em:"🌙",h:7,e:2,c:0},
+  {id:"a69",n:"حكاية الجدة",em:"👵",h:6,e:1,c:0},{id:"a70",n:"حضن طويل",em:"🤗",h:10,e:2,c:0}
 ];
 
 /* ---- 100 كارت تعليم للبيبي ---- */
@@ -1003,8 +1154,8 @@ function defaults(){
   const season = seasonNow();
   return {
     v:1,
-    started:false,
-    momName:"", babyName:"", gender:"girl",
+    started:true,
+    momName:"أم ليان", babyName:"ليان", gender:"girl",
     coins:320, xp:0,
     skin:"light", hairStyle:"long", hairColor:"brown",
     outfit:{dress:"midi_rose", top:null, bottom:null, shoes:"flats_white", bag:null,
@@ -1020,7 +1171,7 @@ function defaults(){
       rug:"rose", curtain:"white", mobile:"stars", shelf:"books", plant:"rose"},
     photos:[], diary:[], moments:0,
     modules:{makeup:true, wardrobe:true, outings:true, nursery:true, album:true,
-      kitchen:true, bath:true, pets:true, store:true, babyCorner:true},
+      kitchen:true, bath:true, pets:true, store:true, babyCorner:true, salon:true, school:true},
     day:{key:dayKey(), tasks:{feed:0,play:0,out:0,bath:0,cook:0,pet:0}, cleared:false},
     baby:{age:1, mood:"سعيدة"},
     kitchen:{
@@ -1034,7 +1185,9 @@ function defaults(){
     petItems:{petfood:2},
     petHouse:{},
     babyCorner:{toys:[], foods:{}, plays:0, songs:0, acts:0, lastSong:null,
-      learned:[], stories:0, lastStory:null}
+      learned:[], stories:0, lastStory:null},
+    salon:{done:{hair:[], nails:[], skin:[], scent:[], acc:[]}, last:null},
+    edu:{stage:0, done:0, uni:null, dept:null, uniDone:0}
   };
 }
 function dayKey(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -1078,7 +1231,7 @@ function levelInfo(){
 }
 function addXp(n){
   S.xp += n;
-  toast("+"+n+" خبرة ⭐");
+  toast("+"+n+" خبرة");
 }
 function addCoins(n){ S.coins = Math.max(0, S.coins + n); }
 
@@ -1086,7 +1239,7 @@ function addCoins(n){ S.coins = Math.max(0, S.coins + n); }
 let toastT=null;
 function toast(msg){
   const t = $("#toast");
-  t.textContent = msg;
+  t.textContent = arDigits(msg);
   t.classList.add("on");
   clearTimeout(toastT);
   toastT = setTimeout(()=>t.classList.remove("on"), 1900);
@@ -1193,11 +1346,9 @@ function babySVG(size){
 
 /* ================= header / tabs ================= */
 function paintChrome(){
-  const lv = levelInfo();
-  $("#coins").textContent = "🪙 " + S.coins;
-  $("#lvl").textContent = "⭐ " + lv.lv;
+  $("#coins").textContent = "🪙 " + arDigits(S.coins);
   const tabs = $("#tabs");
-  if(!S.started || S.view==="start" || S.view==="hospital"){ tabs.classList.add("hidden"); return; }
+  if(!S.started){ tabs.classList.add("hidden"); return; }
   tabs.classList.remove("hidden");
   const list = [
     ["home","🏠","البيت", true],
@@ -1221,11 +1372,12 @@ function render(){
     start:viewStart, hospital:viewHospital, home:viewHome, wardrobe:viewWardrobe,
     makeup:viewMakeup, outings:viewOutings, nursery:viewNursery, album:viewAlbum,
     kitchen:viewKitchen, bath:viewBath, pets:viewPets, store:viewStore,
-    babyCorner:viewBabyCorner,
+    babyCorner:viewBabyCorner, salon:viewSalon, school:viewSchool,
     features:viewFeatures, settings:viewSettings
   }[S.view||"home"];
   if(!r){ S.view="home"; return render(); }
   $("#screen").innerHTML = r();
+  arText($("#screen"));
   bind();
 }
 
@@ -1314,6 +1466,8 @@ function viewHome(){
     ["bath","🚿","الحمام","دش وغسيل", S.modules.bath],
     ["pets","🐾","حديقة الحيوانات","شراء وتربية", S.modules.pets],
     ["babyCorner","🧸","ركن البيبي","ألعاب وأكل وأغاني", S.modules.babyCorner],
+    ["salon","💅","صالون البنات","تسريحات وأظافر وعطور", S.modules.salon],
+    ["school","🎓","مدرسة البيبي","حضانة لجامعة", S.modules.school],
     ["store","🛒","المتجر","كل المستلزمات", S.modules.store],
     ["outings","🚗","الخروجات","خروج وصور", S.modules.outings],
     ["nursery","🛏️","الحضانة","تزيين الغرفة", S.modules.nursery],
@@ -1503,8 +1657,12 @@ function viewOutings(){
 }
 
 /* ---------- nursery ---------- */
+let nf = {tab:"crib"};
+const NUR_EM = {crib:"🛏️", wall:"🖼️", toy:"🧸", lamp:"💡", rug:"🧶", curtain:"🪟", mobile:"🎐", shelf:"🗄️", plant:"🪴"};
 function viewNursery(){
   const n = S.nursery;
+  const keys = Object.keys(NURSERY);
+  if(!keys.includes(nf.tab)) nf.tab = "crib";
   const crib = NURSERY.crib.items.find(x=>x.id===n.crib)||NURSERY.crib.items[0];
   const wall = NURSERY.wall.items.find(x=>x.id===n.wall)||NURSERY.wall.items[0];
   const toy = NURSERY.toy.items.find(x=>x.id===n.toy)||NURSERY.toy.items[0];
@@ -1522,12 +1680,14 @@ function viewNursery(){
     </div>
     <p class="muted" style="text-align:center;margin-bottom:0">${crib.n} · ديكور ${wall.n} · ${toy.n} · ${lamp.n}</p>
   </div>
-  ${Object.keys(NURSERY).map(key=>{
-    const g = NURSERY[key];
-    return `<h2 class="sec">${g.n}</h2><div class="card"><div class="row" style="flex-wrap:wrap;gap:8px">
-      ${g.items.map(it=>`<button class="look ${n[key]===it.id?"on":""}" data-nur="${key}" data-id="${it.id}">${it.em||""} ${it.n}</button>`).join("")}
-    </div></div>`;
-  }).join("")}`;
+  <h2 class="sec">أقسام الحضانة <small>اختاري القسم اللي تحبي تظبطيه</small></h2>
+  <div class="card"><div class="row" style="flex-wrap:wrap;gap:8px">
+    ${keys.map(k=>`<button class="look ${nf.tab===k?"on":""}" data-ngroup="${k}">${NUR_EM[k]} ${NURSERY[k].n}</button>`).join("")}
+  </div></div>
+  <h2 class="sec">${NUR_EM[nf.tab]} ${NURSERY[nf.tab].n}</h2>
+  <div class="card"><div class="row" style="flex-wrap:wrap;gap:8px">
+    ${NURSERY[nf.tab].items.map(it=>`<button class="look ${n[nf.tab]===it.id?"on":""}" data-nur="${nf.tab}" data-id="${it.id}">${it.em||""} ${it.n}</button>`).join("")}
+  </div></div>`;
 }
 
 /* ---------- kitchen ---------- */
@@ -1801,9 +1961,102 @@ function viewStore(){
     }).join("");
   }
   return `
-  <h2 class="sec">المتجر <small>كل حاجة في مكان واحد</small></h2>
-  <div class="tabs2">${tabs.map(([id,em,n])=>`<button data-stab="${id}" class="${sf.tab===id?"on":""}">${em} ${n}</button>`).join("")}</div>
+  <h2 class="sec">قسم المتجر <small>كل قسم لوحده</small></h2>
+  <div class="grid2">
+    ${tabs.map(([id,em,n])=>`<button class="card" data-stab="${id}" style="margin:0;text-align:center;${sf.tab===id?"border-color:var(--rose);box-shadow:0 0 0 2px rgba(239,143,174,.35)":""}">
+      <div style="font-size:32px">${em}</div><b>${n}</b></button>`).join("")}
+  </div>
   ${body}`;
+}
+
+/* ---------- girls salon ---------- */
+let saf = {tab:"hair"};
+function viewSalon(){
+  const tabs = Object.keys(SALON);
+  if(!tabs.includes(saf.tab)) saf.tab = "hair";
+  const g = SALON[saf.tab];
+  const last = S.salon.last ? (()=>{
+    const gg = SALON[S.salon.last.cat];
+    const it = gg && gg.acts.find(a=>a.id===S.salon.last.id);
+    return it ? {g:gg, it} : null;
+  })() : null;
+  return `
+  <h2 class="sec">صالون البنات <small>${salonCount()} حاجة تخص البنت</small></h2>
+  <div class="card" style="text-align:center">
+    <div style="font-size:44px">${last?last.it.em:"💅"}</div>
+    <b>${last?last.it.n:"لسه مفيش لوك"}</b>
+    <div class="muted">${last?"آخر حاجة عملتيها: "+last.g.n:"اختاري قسم وابدأي دلع نفسك"}</div>
+  </div>
+  <div class="row" style="flex-wrap:wrap;gap:8px">
+    ${tabs.map(k=>`<button class="look ${saf.tab===k?"on":""}" data-sstab="${k}">${SALON[k].em} ${SALON[k].n}</button>`).join("")}
+  </div>
+  <div class="items">
+    ${g.acts.map(a=>`<div class="item">
+      <div class="sw" style="background:#fdf1f5;display:flex;align-items:center;justify-content:center;font-size:28px">${a.em}</div>
+      <div class="nm">${a.n}</div>
+      <div class="pr">${a.p} 🪙 · +${a.h} سعادة</div>
+      <div class="bx"><button class="p" data-salon="${saf.tab}" data-id="${a.id}">اعمليها</button></div>
+    </div>`).join("")}
+  </div>`;
+}
+
+/* ---------- school road ---------- */
+function viewSchool(){
+  const e = S.edu;
+  if(e.stage < EDU_STAGES.length){
+    const st = EDU_STAGES[e.stage];
+    const done = e.done||0;
+    return `
+    <h2 class="sec">مدرسة البيبي <small>${st.em} ${st.n}</small></h2>
+    <div class="card">
+      <div class="row"><b>${st.em} ${st.n}</b><div class="spacer"></div><span class="muted">${done} / ${st.need} دروس</span></div>
+      <div style="height:10px;background:var(--line);border-radius:8px;margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100, done/st.need*100)}%;background:var(--rose)"></div></div>
+      <p class="muted" style="margin:8px 0 0">كل درس بيديك خبرة وعملات، ولما تخلصي الدروس بتنتقلي للمرحلة اللي بعدها.</p>
+    </div>
+    <h2 class="sec">مواد ${st.n} <small>دوسي على المادة عشان تدرسيها</small></h2>
+    <div class="grid2">
+      ${st.subjects.map(s=>`<button class="act" data-study="${s.id}"><span class="i">${s.em}</span>${s.n}</button>`).join("")}
+    </div>`;
+  }
+  if(!e.uni){
+    return `
+    <h2 class="sec">مبروك! خلصتي الثانوية 🎓</h2>
+    <div class="card" style="text-align:center"><div style="font-size:44px">🏛️</div><b>اختاري جامعتك</b>
+      <p class="muted" style="margin:6px 0 0">كل جامعة ليها أقسام ومواد مختلفة.</p></div>
+    <div class="grid2">
+      ${UNIS.map(u=>`<button class="act" data-uni="${u.id}"><span class="i">${u.em}</span>${u.n}</button>`).join("")}
+    </div>`;
+  }
+  const u = uniById(e.uni);
+  if(!e.dept){
+    return `
+    <h2 class="sec">${u.em} ${u.n} <small>اختاري القسم</small></h2>
+    <div class="grid2">
+      ${u.depts.map(d=>`<button class="act" data-dept="${d.id}"><span class="i">📚</span>${d.n}</button>`).join("")}
+    </div>`;
+  }
+  const d = deptById(e.uni, e.dept);
+  const done = e.uniDone||0;
+  if(done >= 12){
+    return `
+    <h2 class="sec">مبروك التخرج 🎓</h2>
+    <div class="card" style="text-align:center">
+      <div style="font-size:50px">🎓</div>
+      <b>${d.n} — ${u.n}</b>
+      <p class="muted" style="margin:6px 0 0">خلصتي ١٢ مادة واتخرجتي! تقدري تختاري جامعة تانية تبدأي من جديد.</p>
+      <button class="btn" data-newuni="1" style="margin-top:10px">جامعة تانية</button>
+    </div>`;
+  }
+  return `
+  <h2 class="sec">${u.em} ${u.n} <small>${d.n}</small></h2>
+  <div class="card">
+    <div class="row"><b>${d.n}</b><div class="spacer"></div><span class="muted">${done} / ١٢ مادة</span></div>
+    <div style="height:10px;background:var(--line);border-radius:8px;margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100, done/12*100)}%;background:var(--rose)"></div></div>
+  </div>
+  <h2 class="sec">المواد اللي بتدرسيها</h2>
+  <div class="grid2">
+    ${d.subjects.map((s,i)=>`<button class="act" data-ustudy="${i}"><span class="i">📖</span>${s}</button>`).join("")}
+  </div>`;
 }
 
 /* ---------- album ---------- */
@@ -1829,9 +2082,7 @@ function featureList(){
   const garmentCount = GARMENTS.length + BABY_ITEMS.length;
   const makeupCount = LIPS.length+EYES.length+BLUSH.length+NAILS.length;
   const featureItems = [
-    ["لوحة البداية واختيار اسمك الجديد", true],
-    ["اختيار نوع البيبي (بنت / ولد) واسمه", true],
-    ["مشهد الولادة في المستشفى", true],
+    ["تغيير اسمك واسم البيبي من الإعدادات", true],
     ["رعاية البيبي: رضاعة، نوم، حمام، لعب، حفاضة، تدليك، تهويدة، حضن", true],
     ["مؤشرات الشبع والسعادة والطاقة والنظافة", true],
     ["مهام يومية ومكافأة نهاية اليوم", true],
@@ -1860,10 +2111,17 @@ function featureList(){
     ["حمام بدش بماء دافي وغسل الوجه والإيدين والأسنان", S.modules.bath],
     ["حديقة حيوانات: شراء وتربية وتزيين ولبس الحيوانات", S.modules.pets],
     ["متجر مكونات وحيوانات ومستلزمات", S.modules.store],
-    ["ركن البيبي: ألعاب وأكل وأغاني وأنشطة و100 كارت تعليم و60 حكاية قبل النوم", S.modules.babyCorner],
+    ["ركن البيبي: ١٠٠ لعبة و٤٤ أكل و٧٠ أغنية و٧٠ نشاط و١٠٠ كارت تعليم و٦٠ حكاية قبل النوم", S.modules.babyCorner],
+    ["صالون البنات: ٥٠ تسريحة وأظافر وعناية وعطور وإكسسوارات", S.modules.salon],
+    ["مدرسة البيبي: حضانة وابتدائي وإعدادي وثانوي وجامعة وأقسام ومواد", S.modules.school],
     ["إخفاء وإظهار الميزات من دي الصفحة", true],
+    ["تغيير الموسم يدوي أو حسب الشهر", true],
+    ["إعادة اللعبة من الأول", true],
     ["حفظ تلقائي على الموبايل", true]
   ];
+  const eduCount = EDU_STAGES.reduce((a,st)=>a+st.subjects.length,0) + UNIS.length +
+    UNIS.reduce((a,u)=>a+u.depts.length,0) +
+    UNIS.reduce((a,u)=>a+u.depts.reduce((b,d)=>b+d.subjects.length,0),0);
   const items = featureItems.filter(x=>x[1]).length + garmentCount + makeupCount +
     OUTFITS_PRESET.length + HAIR_STYLES.length + HAIR_COLORS.length + SKIN.length +
     DESTS.length + CARE.length +
@@ -1871,7 +2129,7 @@ function featureList(){
     INGREDIENTS.length + RECIPES.length + BATH_ACTS.length +
     PET_DEFS.length + PET_ITEMS.length +
     BABY_TOYS.length + BABY_FOODS.length + BABY_SONGS.length + BABY_ACTS.length +
-    BABY_LEARN.length + BABY_STORIES.length;
+    BABY_LEARN.length + BABY_STORIES.length + salonCount() + eduCount;
   return {items, garmentCount, makeupCount, featureItems};
 }
 
@@ -1887,14 +2145,14 @@ function viewFeatures(){
     ["bath","الحمام","دش وغسل واعتناء"],
     ["pets","الحيوانات","حديقة وتربية وتزيين"],
     ["store","المتجر","مكونات وحيوانات ومستلزمات"],
-    ["babyCorner","ركن البيبي","ألعاب وأكل وأغاني وأنشطة وتعليم وحكايات"]
+    ["babyCorner","ركن البيبي","ألعاب وأكل وأغاني وأنشطة وتعليم وحكايات"],
+    ["salon","صالون البنات","تسريحات وأظافر وعناية وعطور"],
+    ["school","مدرسة البيبي","حضانة لجامعة وأقسام ومواد"]
   ];
   return `
   <h2 class="sec">كل الميزات <small>${F.items} عنصر وميزة</small></h2>
   <div class="card" style="text-align:center">
     <div class="count">${F.items}</div>
-    <p class="muted" style="margin:4px 0 0">عنصر وميزة شغالين فعليًا في اللعبة دلوقتي<br>
-    ${F.garmentCount} قطعة لبس · ${F.makeupCount} لون مكياج · ${DESTS.length} خروجة · ${CARE.length} رعاية</p>
   </div>
   <h2 class="sec">إظهار وإخفاء الأقسام <small>شيل ميزة أو حطها</small></h2>
   <div class="card">
@@ -1904,7 +2162,6 @@ function viewFeatures(){
   <h2 class="sec">تفاصيل الميزات</h2>
   <div class="card">
     ${F.featureItems.map(([n],i)=>`<div class="feat"><span class="n">${i+1}</span><span class="sp">${n}</span></div>`).join("")}
-    <p class="muted" style="margin:12px 0 0">بالإضافة لِـ ${F.garmentCount} قطعة لبس و${F.makeupCount} لون مكياج و${DESTS.length} خروجة و${CARE.length} أنشطة رعاية و${Object.values(NURSERY).reduce((a,g)=>a+g.items.length,0)} قطعة ديكور للحضانة.</p>
   </div>`;
 }
 
@@ -1921,8 +2178,7 @@ function viewSettings(){
         ${Object.keys(SEASONS).map(k=>`<option value="${k}" ${!S.seasonAuto&&S.season===k?"selected":""}>${SEASON_EM[k]} ${SEASONS[k]}</option>`).join("")}
       </select></div>
     <div class="row"><button class="btn grow" id="setSave">حفظ</button><button class="btn ghost" id="setReset">ابدأي من جديد</button></div>
-  </div>
-  <p class="muted" style="text-align:center;margin-top:14px">بياناتك محفوظة على جهازك فقط — مفيش أي حاجة بتتبعت لأي مكان.</p>`;
+  </div>`;
 }
 
 /* ================= bindings ================= */
@@ -1982,6 +2238,7 @@ function bind(){
     [...scr.querySelectorAll("[data-out]")].forEach(b=>b.onclick=()=>outing(b.dataset.out));
   }
   if(S.view==="nursery"){
+    [...scr.querySelectorAll("[data-ngroup]")].forEach(b=>b.onclick=()=>{ nf.tab=b.dataset.ngroup; render(); });
     [...scr.querySelectorAll("[data-nur]")].forEach(b=>b.onclick=()=>{
       S.nursery[b.dataset.nur]=b.dataset.id; save(); render();
     });
@@ -2028,6 +2285,17 @@ function bind(){
     [...scr.querySelectorAll("[data-buypet]")].forEach(b=>b.onclick=()=>buyPet(b.dataset.buypet));
     [...scr.querySelectorAll("[data-buysupply]")].forEach(b=>b.onclick=()=>buySupply(b.dataset.buysupply));
   }
+  if(S.view==="salon"){
+    [...scr.querySelectorAll("[data-sstab]")].forEach(b=>b.onclick=()=>{ saf.tab=b.dataset.sstab; render(); });
+    [...scr.querySelectorAll("[data-salon]")].forEach(b=>b.onclick=()=>salonAct(b.dataset.salon, b.dataset.id));
+  }
+  if(S.view==="school"){
+    [...scr.querySelectorAll("[data-study]")].forEach(b=>b.onclick=()=>study(b.dataset.study));
+    [...scr.querySelectorAll("[data-uni]")].forEach(b=>b.onclick=()=>chooseUni(b.dataset.uni));
+    [...scr.querySelectorAll("[data-dept]")].forEach(b=>b.onclick=()=>chooseDept(b.dataset.dept));
+    [...scr.querySelectorAll("[data-ustudy]")].forEach(b=>b.onclick=()=>study(b.dataset.ustudy));
+    [...scr.querySelectorAll("[data-newuni]")].forEach(b=>b.onclick=()=>{ S.edu={stage:4,done:0,uni:null,dept:null,uniDone:0}; save(); render(); });
+  }
   if(S.view==="features"){
     [...scr.querySelectorAll("[data-mod]")].forEach(b=>b.onclick=()=>{
       const k = b.dataset.mod;
@@ -2048,7 +2316,7 @@ function bind(){
     });
     on("#setReset","click",()=>{
       if(!confirm("هتمسح كل حاجة وتبدأي من جديد. متأكدة؟")) return;
-      S = defaults(); S.view="start"; save(); render();
+      S = defaults(); S.view="home"; save(); render();
     });
   }
 }
@@ -2134,8 +2402,8 @@ function buyIngredient(id){
   const g = ingById(id); if(!g) return;
   if(S.coins < g.p){ toast("معاكيش فلوس كفاية 🪙"); return; }
   S.coins -= g.p;
-  S.kitchen[g.zone][id] = (S.kitchen[g.zone][id]||0)+1;
-  addXp(2); save(); toast(`اشتريتي ${g.n} 🛒`); render();
+  S.kitchen[g.zone][id] = (S.kitchen[g.zone][id]||0)+3;
+  addXp(2); save(); toast(`اشتريتي ٣ ${g.n} 🛒`); render();
 }
 function cook(id){
   const r = RECIPES.find(x=>x.id===id); if(!r) return;
@@ -2192,8 +2460,8 @@ function buySupply(id){
   const it = petItem(id); if(!it) return;
   if(S.coins < it.p){ toast("معاكيش فلوس كفاية 🪙"); return; }
   S.coins -= it.p;
-  S.petItems[id] = (S.petItems[id]||0)+1;
-  addXp(2); save(); toast(`اشتريتي ${it.n} ${it.em}`); render();
+  S.petItems[id] = (S.petItems[id]||0)+3;
+  addXp(2); save(); toast(`اشتريتي ٣ ${it.n} ${it.em}`); render();
 }
 function petAct(uid, act){
   const p = findPet(uid); if(!p) return;
@@ -2253,8 +2521,8 @@ function playBabyToy(id){
 function buyBabyFood(id){
   const f = babyFood(id); if(!f) return;
   if(S.coins < f.p){ toast("معاكيش فلوس كفاية 🪙"); return; }
-  S.coins -= f.p; S.babyCorner.foods[id] = (S.babyCorner.foods[id]||0)+1;
-  addXp(2); save(); toast(`اشتريتي ${f.n} ${f.em}`); render();
+  S.coins -= f.p; S.babyCorner.foods[id] = (S.babyCorner.foods[id]||0)+3;
+  addXp(2); save(); toast(`اشتريتي ٣ ${f.n} ${f.em}`); render();
 }
 function feedBabyFood(id){
   const f = babyFood(id); if(!f) return;
@@ -2313,9 +2581,62 @@ function readStory(id){
   toast(`📖 ${s.n} — ${s.line}`); render();
 }
 
+function salonAct(cat, id){
+  const g = SALON[cat]; if(!g) return;
+  const a = g.acts.find(x=>x.id===id); if(!a) return;
+  if(S.coins < a.p){ toast("معندكيش عملات كفاية 🪙"); return; }
+  addCoins(-a.p);
+  S.stats.happy = clamp(S.stats.happy + a.h, 0, 100);
+  if(!S.salon.done[cat]) S.salon.done[cat] = [];
+  if(!S.salon.done[cat].includes(id)) S.salon.done[cat].push(id);
+  S.salon.last = {cat, id};
+  addXp(3); save();
+  toast(`${a.em} ${a.n} — دلع واسترخاء ✨`);
+  render();
+}
+
+function study(id){
+  const e = S.edu;
+  if(e.stage < EDU_STAGES.length){
+    const st = EDU_STAGES[e.stage];
+    const s = st.subjects.find(x=>x.id===id); if(!s) return;
+    e.done = (e.done||0) + 1;
+    addCoins(4); addXp(3);
+    if(e.done >= st.need){
+      const next = e.stage + 1;
+      e.stage = next; e.done = 0;
+      toast(next >= EDU_STAGES.length ? "خلصتي الثانوية! اختاري جامعتك 🎓" : `خلصتي ${st.n}! يلا ${EDU_STAGES[next].n} 🎒`);
+    } else {
+      toast(`درس ${s.n} ✍️`);
+    }
+    save(); render(); return;
+  }
+  if(!e.uni) return;
+  if(!e.dept) return;
+  const d = deptById(e.uni, e.dept); if(!d) return;
+  const sub = d.subjects[+id]; if(!sub) return;
+  e.uniDone = (e.uniDone||0) + 1;
+  addCoins(5); addXp(3);
+  toast(e.uniDone >= 12 ? "مبروك التخرج! 🎓" : `مادة ${sub} ✍️`);
+  save(); render();
+}
+
+function chooseUni(id){ const u = uniById(id); if(!u) return; S.edu.uni = id; S.edu.dept = null; S.edu.uniDone = 0; save(); render(); }
+function chooseDept(id){ const u = uniById(S.edu.uni); if(!u || !u.depts.some(d=>d.id===id)) return; S.edu.dept = id; S.edu.uniDone = 0; save(); render(); }
+
 /* ================= boot ================= */
-if(!S.started){ S.view = "start"; } else if(!S.view || S.view==="start"){ S.view="home"; }
+if(!S.momName) S.momName = "أم ليان";
+if(!S.babyName) S.babyName = S.gender==="girl" ? "ليان" : "يوسف";
+S.started = true;
+function stock3(){
+  INGREDIENTS.forEach(g=>{ S.kitchen[g.zone][g.id] = Math.max(3, S.kitchen[g.zone][g.id]||0); });
+  PET_ITEMS.forEach(x=>{ S.petItems[x.id] = Math.max(3, S.petItems[x.id]||0); });
+  BABY_FOODS.forEach(f=>{ S.babyCorner.foods[f.id] = Math.max(3, S.babyCorner.foods[f.id]||0); });
+}
+stock3();
+if(!S.view || S.view==="start" || S.view==="hospital") S.view = "home";
 if(S.seasonAuto) S.season = seasonNow();
+save();
 render();
 // debug/automation hook — read & drive state without touching the UI
 window.__mom = {
@@ -2323,8 +2644,11 @@ window.__mom = {
   go, featureList, care, buy, wear, takeOff, outing,
   buyIngredient, cook, serve, bathAct, buyPet, buySupply, petAct, petEquip, renamePet,
   buyBabyToy, playBabyToy, buyBabyFood, feedBabyFood, singBabySong, babyAct, learnCard, readStory,
+  salonAct, study, chooseUni, chooseDept,
   get kitchenTab(){ return kf.tab; }, set kitchenTab(v){ kf.tab=v; },
   get babyTab(){ return bf.tab; }, set babyTab(v){ bf.tab=v; },
+  get salonTab(){ return saf.tab; }, set salonTab(v){ saf.tab=v; },
+  get nurseryTab(){ return nf.tab; }, set nurseryTab(v){ nf.tab=v; },
   get storeTab(){ return sf.tab; }, set storeTab(v){ sf.tab=v; },
   get storeZone(){ return sf.zone; }, set storeZone(v){ sf.zone=v; }
 };
