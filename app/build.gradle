@@ -10,13 +10,24 @@ android {
         applicationId "com.aya.momgame"
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName "3.0"
+        versionCode 4
+        versionName "3.1"
+    }
+
+    signingConfigs {
+        stable {
+            storeFile file("../keystore.p12")
+            storeType "PKCS12"
+            storePassword "momgame123"
+            keyAlias "momgame"
+            keyPassword "momgame123"
+        }
     }
 
     buildTypes {
         debug {
-            // signed with the standard debug key — installs directly on a phone
+            // one stable key for every build, so new versions install over the old
+            signingConfig signingConfigs.stable
         }
         release {
             minifyEnabled false
